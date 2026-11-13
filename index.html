@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>ACA Market Area Expansion — Wave Map (May 2026)</title>
+<title>ACA MAE Wave Map — Nov 2026</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
  integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="anonymous"/>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -9,12 +9,13 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
  integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="anonymous"></script>
 <style>
- :root{--purple:#6B2D8B;--teal:#00A88E;}
- *{box-sizing:border-box} body{margin:0;font-family:'Poppins',system-ui,sans-serif;color:#1a1a2e}
- header{background:var(--purple);color:#fff;padding:14px 22px}
- header h1{margin:0;font-size:19px;font-weight:700} header p{margin:4px 0 0;font-size:12px;opacity:.9}
- .wrap{display:flex;height:calc(100vh - 64px);position:relative} #map{flex:1}
- aside{width:350px;overflow-y:auto;padding:14px 18px;background:#faf8fc;border-left:1px solid #e6e0ee}
+ :root{--purple:#6B2D8B;--teal:#00A88E;--ink:#1a1a2e;--muted:#666;--panel:#faf8fc;--line:#e6e0ee}
+ *{box-sizing:border-box} body{margin:0;font-family:'Poppins',system-ui,sans-serif;color:var(--ink);background:#fff}
+ header{background:var(--purple);color:#fff;padding:12px 22px}
+ header h1{margin:0;font-size:19px;font-weight:700} header p{margin:3px 0 0;font-size:12px;opacity:.9}
+ header .int{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:10px;background:rgba(255,255,255,.18);font-size:11px;font-weight:600}
+ .wrap{display:flex;height:calc(100vh - 66px);position:relative} #map{flex:1;min-height:320px}
+ aside{width:360px;overflow-y:auto;padding:14px 18px;background:var(--panel);border-left:1px solid var(--line)}
  .legttl{font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#555;margin:8px 0 4px;font-size:10px}
  .legbox{font-size:11px;margin-bottom:6px} .legbox span{display:inline-flex;align-items:center;margin:0 10px 4px 0;font-weight:600}
  .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:middle}
@@ -23,23 +24,33 @@
  .oemtbl th{text-align:left;font-size:9.5px;text-transform:uppercase;letter-spacing:.03em;color:#888;border-bottom:1px solid #ddd;padding:3px 4px}
  .oemtbl td{padding:3px 4px;border-bottom:1px solid #f0ecf5} .oemtbl td.ct{text-align:right;font-weight:600}
  .oemtbl tr.tot td{font-weight:700;border-top:2px solid var(--purple);border-bottom:none;padding-top:4px}
- .oemtbl .sub{font-weight:400;color:#999;font-size:9.5px}
  h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;margin:14px 0 8px;padding-bottom:4px;border-bottom:2px solid}
  .w1 h2{color:var(--purple);border-color:var(--purple)} .w2 h2{color:var(--teal);border-color:var(--teal)}
  .card{background:#fff;border-radius:8px;padding:9px 11px;margin-bottom:7px;box-shadow:0 1px 3px rgba(0,0,0,.08);cursor:pointer;border-left:4px solid #ccc}
- .card .nm{font-weight:600;font-size:12.5px} .card .meta{font-size:11px;color:#666;margin-top:2px}
+ .card:hover{box-shadow:0 2px 8px rgba(0,0,0,.15)}
+ .card .nm{font-weight:600;font-size:12.5px} .card .rk{color:#999;font-weight:600;margin-right:4px}
+ .card .meta{font-size:11px;color:var(--muted);margin-top:2px}
  .oem{font-size:10px;font-weight:600;margin-top:3px} .oem .dot{width:9px;height:9px}
+ .tag{display:inline-block;margin-top:4px;padding:1px 7px;border-radius:9px;background:#e6f7f4;color:#007a67;font-size:10px;font-weight:600}
+ .note{font-size:10.5px;color:#777;line-height:1.45;margin:14px 0 4px;border-top:1px solid var(--line);padding-top:8px}
  .leaflet-popup-content{font-family:'Poppins',sans-serif;font-size:12px} .pp-nm{font-weight:700;margin-bottom:4px} .pp-row{margin:1px 0}
  .summary{position:absolute;bottom:24px;left:14px;z-index:1000;background:#1c2233;color:#e8ecf5;border-radius:12px;
-   padding:14px 18px;box-shadow:0 6px 22px rgba(0,0,0,.4);min-width:248px;font-size:13px}
+   padding:14px 18px;box-shadow:0 6px 22px rgba(0,0,0,.4);min-width:252px;font-size:13px}
  .summary h3{margin:0 0 10px;font-size:11px;letter-spacing:.14em;color:#9aa3b8;font-weight:700}
  .summary .row{display:flex;justify-content:space-between;gap:26px;padding:3px 0;align-items:center}
  .summary .row b{font-weight:700} .summary .div{border-top:1px solid #38415a;margin:9px 0}
  .summary .v1{color:#c39be8} .summary .v2{color:#2fd0b8}
+ @media (max-width:760px){
+   header{padding:10px 16px} header h1{font-size:16px}
+   .wrap{flex-direction:column;height:auto} #map{height:58vh;flex:none}
+   aside{width:100%;border-left:none;border-top:1px solid var(--line);padding:12px 16px}
+   .summary{position:static;margin:12px 16px;min-width:0}
+ }
 </style></head>
 <body>
 <header>
  <h1>Atlantic Coast Automotive — Market Area Expansion Wave Map</h1>
+ <p>16 stores · Figures are Aug–Oct 2026 monthly averages (Cars.com Market Opportunities) · Updated Nov 2026</p>
 </header>
 <div class="wrap">
  <div id="map"></div>
@@ -48,43 +59,56 @@
    <div class="row"><span>Total Locations</span><b>16</b></div>
    <div class="row"><span>Wave 1 — CarGurus Geo</span><b class="v1">8</b></div>
    <div class="row"><span>Wave 2 — High Volume Lead</span><b class="v2">8</b></div>
+   <div class="row"><span>Combined leads / mo</span><b>2,199</b></div>
    <div class="div"></div>
-   <div class="row"><span>Florida</span><b>10</b></div><div class="row"><span>Virginia</span><b>4</b></div><div class="row"><span>Pennsylvania</span><b>1</b></div><div class="row"><span>Ohio</span><b>1</b></div>
+   <div class="row"><span>Florida</span><b>10</b></div><div class="row"><span>Virginia</span><b>4</b></div><div class="row"><span>Pennsylvania</span><b>2</b></div>
  </div>
  <aside>
    <div class="legttl">Wave (marker ring)</div>
    <div class="legbox"><span><span class="ring" style="border:3px solid #6B2D8B"></span>Wave 1 — CarGurus Geo</span>
      <span><span class="ring" style="border:3px solid #00A88E"></span>Wave 2 — High Volume Lead</span></div>
    <div class="legttl">OEM segment (marker fill)</div>
-   <table class="oemtbl"><thead><tr><th></th><th>OEM Segment</th><th>Stores</th></tr></thead><tbody><tr><td><span class="dot" style="background:#E15759"></span></td><td>CDJR</td><td class="ct">6</td></tr><tr><td><span class="dot" style="background:#7B7B7B"></span></td><td>Multi-brand <span class="sub">(Miami Lakes &amp; Southern Team)</span></td><td class="ct">2</td></tr><tr><td><span class="dot" style="background:#4E79A7"></span></td><td>Volkswagen</td><td class="ct">1</td></tr><tr><td><span class="dot" style="background:#2C3E50"></span></td><td>Ford</td><td class="ct">1</td></tr><tr><td><span class="dot" style="background:#F28E2B"></span></td><td>Mitsubishi</td><td class="ct">1</td></tr><tr><td><span class="dot" style="background:#59A14F"></span></td><td>GM (Buick/GMC)</td><td class="ct">1</td></tr><tr><td><span class="dot" style="background:#B07AA1"></span></td><td>Audi</td><td class="ct">1</td></tr><tr><td><span class="dot" style="background:#EDC948"></span></td><td>Mazda</td><td class="ct">1</td></tr><tr><td><span class="dot" style="background:#9C755F"></span></td><td>Kia</td><td class="ct">1</td></tr><tr><td><span class="dot" style="background:#FF9DA7"></span></td><td>Land Rover</td><td class="ct">1</td></tr><tr class="tot"><td></td><td>Total</td><td class="ct">16</td></tr></tbody></table>
+   <table class="oemtbl" id="oemtbl"></table>
    <div id="list-w1" class="w1"><h2>Wave 1 — CarGurus Geo</h2></div>
    <div id="list-w2" class="w2"><h2>Wave 2 — High Volume Lead</h2></div>
+   <div class="note">Wave 1: stores where CarGurus is running Market Area Expansion, ranked by combined leads, VDPs per VIN and inventory. Wave 2: top Cars.com lead generators outside that segment, plus one strategic add. Waves were selected on Mar–May 2026 performance; figures shown are Aug–Oct 2026 averages. Locations are city-level.</div>
  </aside>
 </div>
 <script>
-const DATA=[{"name": "Aventura Chrysler Jeep Dodge Ram", "wave": 1, "lat": 25.9565, "lng": -80.139, "leads": 190, "vdpvin": 17.5, "vins": 1075, "cg": "CarGurus MAE active", "dma": "Miami-Ft. Lauderdale", "state": "FL", "oem": "CDJR", "oemColor": "#E15759"}, {"name": "Sunrise Volkswagen of Fort Pierce", "wave": 1, "lat": 27.4255, "lng": -80.34, "leads": 144, "vdpvin": 19.6, "vins": 690, "cg": "CarGurus MAE active", "dma": "West Palm Beach-Ft. Pierce", "state": "FL", "oem": "Volkswagen", "oemColor": "#4E79A7"}, {"name": "University Mitsubishi", "wave": 1, "lat": 26.081, "lng": -80.248, "leads": 164, "vdpvin": 117.6, "vins": 220, "cg": "CarGurus MAE active", "dma": "Miami-Ft. Lauderdale", "state": "FL", "oem": "Mitsubishi", "oemColor": "#F28E2B"}, {"name": "Southern Buick GMC Virginia Beach", "wave": 1, "lat": 36.841, "lng": -76.076, "leads": 108, "vdpvin": 18.3, "vins": 337, "cg": "CarGurus MAE active", "dma": "N/A", "state": "VA", "oem": "GM (Buick/GMC)", "oemColor": "#59A14F"}, {"name": "Cape Coral Chrysler Dodge Jeep Ram", "wave": 1, "lat": 26.562, "lng": -81.949, "leads": 87, "vdpvin": 13.0, "vins": 976, "cg": "CarGurus MAE active", "dma": "Ft. Myers-Naples", "state": "FL", "oem": "CDJR", "oemColor": "#E15759"}, {"name": "Audi Lakeland", "wave": 1, "lat": 28.0395, "lng": -81.9498, "leads": 97, "vdpvin": 55.1, "vins": 245, "cg": "CarGurus MAE active", "dma": "Tampa-St. Pete (Sarasota)", "state": "FL", "oem": "Audi", "oemColor": "#B07AA1"}, {"name": "Kenny Ross Mazda", "wave": 1, "lat": 40.321, "lng": -79.722, "leads": 80, "vdpvin": 15.5, "vins": 406, "cg": "CarGurus MAE active", "dma": "Pittsburgh", "state": "PA", "oem": "Mazda", "oemColor": "#EDC948"}, {"name": "Miami Lakes Chevrolet Kia Dodge Chrysler Jeep Ram Mitsubishi", "wave": 2, "lat": 25.909, "lng": -80.308, "leads": 234, "vdpvin": 8.4, "vins": 3621, "cg": "Not on CarGurus", "dma": "Miami-Ft. Lauderdale", "state": "FL", "oem": "Multi-brand", "oemColor": "#7B7B7B"}, {"name": "Rob Lambdin's University Dodge", "wave": 2, "lat": 26.063, "lng": -80.247, "leads": 180, "vdpvin": 21.4, "vins": 992, "cg": "Not on CarGurus", "dma": "Miami-Ft. Lauderdale", "state": "FL", "oem": "CDJR", "oemColor": "#E15759"}, {"name": "Kendall Dodge Chrysler Jeep Ram (FL)", "wave": 2, "lat": 25.679, "lng": -80.366, "leads": 175, "vdpvin": 8.3, "vins": 827, "cg": "On CarGurus (no MAE)", "dma": "Miami-Ft. Lauderdale", "state": "FL", "oem": "CDJR", "oemColor": "#E15759"}, {"name": "Sunrise Ford", "wave": 2, "lat": 27.448, "lng": -80.325, "leads": 175, "vdpvin": 14.7, "vins": 766, "cg": "Not on CarGurus", "dma": "West Palm Beach-Ft. Pierce", "state": "FL", "oem": "Ford", "oemColor": "#2C3E50"}, {"name": "Southern Team Hyundai Nissan Subaru Volkswagen", "wave": 2, "lat": 37.271, "lng": -79.941, "leads": 156, "vdpvin": 15.8, "vins": 1112, "cg": "Not on CarGurus", "dma": "Roanoke-Lynchburg", "state": "VA", "oem": "Multi-brand", "oemColor": "#7B7B7B"}, {"name": "Hollywood Chrysler Jeep", "wave": 2, "lat": 26.011, "lng": -80.149, "leads": 90, "vdpvin": 13.0, "vins": 669, "cg": "On CarGurus (no MAE)", "dma": "Miami-Ft. Lauderdale", "state": "FL", "oem": "CDJR", "oemColor": "#E15759"}, {"name": "Southern Kia Virginia Beach", "wave": 2, "lat": 36.792, "lng": -76.07, "leads": 71, "vdpvin": 4.7, "vins": 1460, "cg": "Not on CarGurus", "dma": "N/A", "state": "VA", "oem": "Kia", "oemColor": "#9C755F"}, {"name": "Southern Chrysler Dodge Jeep Ram Newport News", "wave": 1, "lat": 37.087, "lng": -76.473, "leads": 75, "vdpvin": 15.0, "vins": 448, "cg": "CarGurus MAE active", "dma": "N/A", "state": "VA", "oem": "CDJR", "oemColor": "#E15759"}, {"name": "Land Rover Akron", "wave": 2, "lat": 41.081, "lng": -81.519, "leads": 69, "vdpvin": 36.4, "vins": 165, "cg": "Not on CarGurus", "dma": "Cleveland-Akron (Canton)", "state": "OH", "oem": "Land Rover", "oemColor": "#FF9DA7"}];
-const map=L.map('map').setView([30,-82],5);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',
- {attribution:'&copy; OpenStreetMap &copy; CARTO',maxZoom:19}).addTo(map);
-const WC={1:'#6B2D8B',2:'#00A88E'};
+const DATA=[{"name": "Aventura Chrysler Jeep Dodge Ram", "wave": 1, "lat": 25.9565, "lng": -80.139, "dma": "Miami-Ft. Lauderdale", "state": "FL", "oem": "CDJR", "oemColor": "#E15759", "leads": 196, "vdpvin": 18.6, "vins": 1091, "strategic": false, "cg": "CarGurus MAE active"}, {"name": "Sunrise Volkswagen of Fort Pierce", "wave": 1, "lat": 27.4255, "lng": -80.34, "dma": "West Palm Beach-Ft. Pierce", "state": "FL", "oem": "Volkswagen", "oemColor": "#4E79A7", "leads": 213, "vdpvin": 15.8, "vins": 1011, "strategic": false, "cg": "CarGurus MAE active"}, {"name": "University Mitsubishi", "wave": 1, "lat": 26.081, "lng": -80.248, "dma": "Miami-Ft. Lauderdale", "state": "FL", "oem": "Mitsubishi", "oemColor": "#F28E2B", "leads": 129, "vdpvin": 67.0, "vins": 276, "strategic": false, "cg": "CarGurus MAE active"}, {"name": "Southern Buick GMC Virginia Beach", "wave": 1, "lat": 36.841, "lng": -76.076, "dma": "Norfolk-Portsmouth-Newport News", "state": "VA", "oem": "GM (Buick/GMC)", "oemColor": "#59A14F", "leads": 153, "vdpvin": 12.0, "vins": 553, "strategic": false, "cg": "CarGurus MAE active"}, {"name": "Audi Lakeland", "wave": 1, "lat": 28.0395, "lng": -81.9498, "dma": "Tampa-St. Pete (Sarasota)", "state": "FL", "oem": "Audi", "oemColor": "#B07AA1", "leads": 71, "vdpvin": 52.9, "vins": 255, "strategic": false, "cg": "CarGurus MAE active"}, {"name": "Cape Coral Chrysler Dodge Jeep Ram", "wave": 1, "lat": 26.562, "lng": -81.949, "dma": "Ft. Myers-Naples", "state": "FL", "oem": "CDJR", "oemColor": "#E15759", "leads": 103, "vdpvin": 17.0, "vins": 1087, "strategic": false, "cg": "CarGurus MAE active"}, {"name": "Kenny Ross Mazda", "wave": 1, "lat": 40.321, "lng": -79.722, "dma": "Pittsburgh", "state": "PA", "oem": "Mazda", "oemColor": "#EDC948", "leads": 174, "vdpvin": 16.1, "vins": 393, "strategic": false, "cg": "CarGurus MAE active"}, {"name": "Southern Chrysler Dodge Jeep Ram Newport News", "wave": 1, "lat": 37.087, "lng": -76.473, "dma": "Norfolk-Portsmouth-Newport News", "state": "VA", "oem": "CDJR", "oemColor": "#E15759", "leads": 59, "vdpvin": 17.3, "vins": 396, "strategic": false, "cg": "CarGurus MAE active"}, {"name": "Miami Lakes Chevrolet Kia Dodge Chrysler Jeep Ram Mitsubishi", "wave": 2, "lat": 25.909, "lng": -80.308, "dma": "Miami-Ft. Lauderdale", "state": "FL", "oem": "Multi-brand", "oemColor": "#7B7B7B", "leads": 192, "vdpvin": 7.5, "vins": 4493, "strategic": false, "cg": "Not on CarGurus"}, {"name": "Rob Lambdin's University Dodge", "wave": 2, "lat": 26.063, "lng": -80.247, "dma": "Miami-Ft. Lauderdale", "state": "FL", "oem": "CDJR", "oemColor": "#E15759", "leads": 135, "vdpvin": 22.2, "vins": 864, "strategic": false, "cg": "Not on CarGurus"}, {"name": "Kendall Dodge Chrysler Jeep Ram", "wave": 2, "lat": 25.679, "lng": -80.366, "dma": "Miami-Ft. Lauderdale", "state": "FL", "oem": "CDJR", "oemColor": "#E15759", "leads": 177, "vdpvin": 9.6, "vins": 809, "strategic": false, "cg": "On CarGurus (no MAE)"}, {"name": "Sunrise Ford", "wave": 2, "lat": 27.448, "lng": -80.325, "dma": "West Palm Beach-Ft. Pierce", "state": "FL", "oem": "Ford", "oemColor": "#2C3E50", "leads": 318, "vdpvin": 20.4, "vins": 942, "strategic": false, "cg": "Not on CarGurus"}, {"name": "Southern Team Hyundai Nissan Subaru Volkswagen", "wave": 2, "lat": 37.271, "lng": -79.941, "dma": "Roanoke-Lynchburg", "state": "VA", "oem": "Multi-brand", "oemColor": "#7B7B7B", "leads": 83, "vdpvin": 13.0, "vins": 1037, "strategic": false, "cg": "Not on CarGurus"}, {"name": "Hollywood Chrysler Jeep", "wave": 2, "lat": 26.011, "lng": -80.149, "dma": "Miami-Ft. Lauderdale", "state": "FL", "oem": "CDJR", "oemColor": "#E15759", "leads": 73, "vdpvin": 17.7, "vins": 478, "strategic": false, "cg": "On CarGurus (no MAE)"}, {"name": "Southern Kia Virginia Beach", "wave": 2, "lat": 36.792, "lng": -76.07, "dma": "Norfolk-Portsmouth-Newport News", "state": "VA", "oem": "Kia", "oemColor": "#9C755F", "leads": 94, "vdpvin": 4.6, "vins": 2358, "strategic": false, "cg": "Not on CarGurus"}, {"name": "Mercedes-Benz of Washington", "wave": 2, "lat": 40.174, "lng": -80.246, "dma": "Pittsburgh", "state": "PA", "oem": "Mercedes-Benz", "oemColor": "#FF9DA7", "leads": 29, "vdpvin": 20.8, "vins": 325, "strategic": true, "cg": "Not on CarGurus"}];
+const OEM={"CDJR": "#E15759", "Multi-brand": "#7B7B7B", "Volkswagen": "#4E79A7", "Ford": "#2C3E50", "Mitsubishi": "#F28E2B", "GM (Buick/GMC)": "#59A14F", "Audi": "#B07AA1", "Mazda": "#EDC948", "Kia": "#9C755F", "Mercedes-Benz": "#FF9DA7"};
+const WC={1:'#6B2D8B',2:'#00A88E'}, WN={1:'CarGurus Geo',2:'High Volume Lead'};
+const map=L.map('map',{scrollWheelZoom:true}).setView([32,-80],5);
+// CARTO basemaps started requiring an API key (Nov 2026) -> Esri Light Gray Canvas (no key).
+L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+ {attribution:'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors',maxZoom:16}).addTo(map);
 const markers=[];
-DATA.forEach(d=>{
+DATA.forEach((d,i)=>{
+  d.rank=DATA.filter((x,j)=>x.wave===d.wave&&j<=i).length;
   const m=L.circleMarker([d.lat,d.lng],{radius:10,color:WC[d.wave],weight:4,fillColor:d.oemColor,fillOpacity:.95}).addTo(map);
   m.bindPopup(`<div class="pp-nm">${d.name}</div>
-    <div class="pp-row"><b>Wave ${d.wave}</b> (${d.wave===1?'CarGurus Geo':'High Volume Lead'}) · ${d.oem}</div>
+    <div class="pp-row"><b>Wave ${d.wave} #${d.rank}</b> (${WN[d.wave]}) · ${d.oem}</div>
+    ${d.strategic?'<div class="pp-row"><span class="tag">Strategic add</span></div>':''}
     <div class="pp-row">${d.cg}</div>
-    <div class="pp-row">Avg leads/mo: <b>${d.leads}</b> · VDPs/VIN: ${d.vdpvin} · VINs: ${d.vins.toLocaleString()}</div>
-    <div class="pp-row">${d.dma||d.state}</div>`);
-  markers.push(m);
+    <div class="pp-row">Leads/mo: <b>${d.leads}</b> · VDPs/VIN: ${d.vdpvin} · VINs: ${d.vins.toLocaleString()}</div>
+    
+    <div class="pp-row">${d.dma}, ${d.state}</div>`);
+  d.marker=m; markers.push(m);
 });
-map.fitBounds(markers.map(m=>m.getLatLng()),{padding:[60,60]});
-window._fly=(lat,lng)=>map.flyTo([lat,lng],9);
+map.fitBounds(markers.map(m=>m.getLatLng()),{padding:[50,50]});
+window._go=i=>{const d=DATA[i];map.flyTo([d.lat,d.lng],9);setTimeout(()=>d.marker.openPopup(),600);};
+const counts={}; DATA.forEach(d=>counts[d.oem]=(counts[d.oem]||0)+1);
+const segs=Object.keys(counts).sort((a,b)=>counts[b]-counts[a]||a.localeCompare(b));
+document.getElementById('oemtbl').innerHTML='<thead><tr><th></th><th>OEM Segment</th><th>Stores</th></tr></thead><tbody>'+
+  segs.map(s=>`<tr><td><span class="dot" style="background:${OEM[s]}"></span></td><td>${s}</td><td class="ct">${counts[s]}</td></tr>`).join('')+
+  `<tr class="tot"><td></td><td>Total</td><td class="ct">${DATA.length}</td></tr></tbody>`;
 function card(d){
-  return `<div class="card" style="border-left-color:${d.oemColor}" onclick="window._fly(${d.lat},${d.lng})">
-    <div class="nm">${d.name}</div>
-    <div class="meta">${d.leads} leads/mo · ${d.vins.toLocaleString()} VINs · ${d.dma||d.state}</div>
-    <div class="oem"><span class="dot" style="background:${d.oemColor}"></span>${d.oem} · ${d.cg}</div></div>`;
+  const i=DATA.indexOf(d);
+  return `<div class="card" style="border-left-color:${d.oemColor}" onclick="window._go(${i})">
+    <div class="nm"><span class="rk">${d.rank}</span>${d.name}</div>
+    <div class="meta">${d.leads} leads/mo · ${d.vins.toLocaleString()} VINs · ${d.dma}</div>
+    <div class="oem"><span class="dot" style="background:${d.oemColor}"></span>${d.oem} · ${d.cg}</div>
+    ${d.strategic?'<span class="tag">Strategic add</span>':''}</div>`;
 }
-document.getElementById('list-w1').insertAdjacentHTML('beforeend',DATA.filter(d=>d.wave===1).map(card).join(''));
-document.getElementById('list-w2').insertAdjacentHTML('beforeend',DATA.filter(d=>d.wave===2).map(card).join(''));
+[1,2].forEach(w=>document.getElementById('list-w'+w).insertAdjacentHTML('beforeend',DATA.filter(d=>d.wave===w).map(card).join('')));
 </script></body></html>
